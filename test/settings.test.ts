@@ -1,13 +1,13 @@
-// Run: printf '' | pi --offline -ne -ns -np --mode rpc --no-session -e ./test/settings.test.ts 2>&1 | grep 'PASS: btw model settings'
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { test } from "node:test";
 import { initTheme, type ExtensionAPI, type ExtensionCommandContext } from "@earendil-works/pi-coding-agent";
 import { CURSOR_MARKER, stripTerminalSequences, visibleWidth } from "@earendil-works/pi-tui";
 import btw from "../extensions/btw/index.ts";
 
-export default async function () {
+test("/btw-settings saves and resets model choices with the native picker", async () => {
 	initTheme("dark", false);
 	const commands = new Map();
 	btw({ on() {}, registerCommand: (name, command) => commands.set(name, command) } as unknown as ExtensionAPI);
@@ -83,9 +83,9 @@ export default async function () {
 	};
 	try {
 		await commands.get("btw-settings").handler("", ctx as unknown as ExtensionCommandContext);
-		console.error("PASS: btw model settings (native search, save, cancel, inherit, focus, rollback, cleanup)");
+		assert.ok(component, "/btw-settings should open the settings UI");
 	} finally {
 		component?.dispose();
 		fs.rmSync(dir, { recursive: true, force: true });
 	}
-}
+});
